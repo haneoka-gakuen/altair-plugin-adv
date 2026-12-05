@@ -229,6 +229,7 @@ const canvasLayers = multiSelect("canvasLayers", "Canvas layers", CANVAS_LAYER_C
 const duration = (label = "Duration") => number("duration", label);
 const vector3 = (key: string, label: string) => field(key, label, "vector3");
 const delay = number("delaySeconds", "Start delay");
+const advanceAfter = number("advanceAfterSeconds", "Advance after (s)");
 const noWait = boolean("noWait", "Continue immediately");
 const easing = (index = 1) => parameterSelect("easing", "Easing", index, EASING_CHOICES);
 const targetName = (label = "Character") => text("targetName", label);
@@ -284,6 +285,7 @@ export const COMMAND_DESCRIPTORS: readonly CommandDescriptor[] = Object.freeze([
     "dialogue",
     [
       targetName("Lip-sync character"),
+      field("lipSyncTargets", "Lip-sync character", "resource-list"),
       localizedList("targetTextNames", "Displayed speaker name"),
       select("targetStatus", "Name display", TARGET_STATUS_CHOICES),
       localized("text", "Dialogue"),
@@ -292,6 +294,7 @@ export const COMMAND_DESCRIPTORS: readonly CommandDescriptor[] = Object.freeze([
       parameterSelect("lipSyncMode", "Lip-sync mode", 0, LIP_SYNC_CHOICES),
       parameterNumber("mouthOpening", "Mouth opening", 1),
       boolean("hideTalkOnComplete", "Hide dialogue when complete"),
+      advanceAfter,
       noWait,
     ],
     { targetName: "", text: "" },
@@ -335,7 +338,20 @@ export const COMMAND_DESCRIPTORS: readonly CommandDescriptor[] = Object.freeze([
     "focus",
     "Focus",
     "camera",
-    [targetName(), position(), cameraDistance, duration(), easing(), delay, noWait],
+    [
+      targetName(),
+      position(),
+      cameraDistance,
+      field("focusTargets", "Shot subjects", "resource-list"),
+      select("cameraAnchor", "Camera anchor", [
+        { value: "slot", label: "Stage slot" },
+        { value: "character", label: "Character position" },
+      ]),
+      duration(),
+      easing(),
+      delay,
+      noWait,
+    ],
     { targetName: "", positionType: 5, cameraDistance: 2, params: ["", "6"], duration: 0.3 },
     "targetName",
   ),
@@ -622,11 +638,13 @@ export const COMMAND_DESCRIPTORS: readonly CommandDescriptor[] = Object.freeze([
     "chat",
     [
       text("chatPresetRef", "Sender chat preset"),
+      field("lipSyncTargets", "Lip-sync character", "resource-list"),
       localizedList("targetTextNames", "Displayed sender"),
       localized("text", "Message", true),
       parameterNumber("readCount", "Read count", 0),
       parameterText("chatMemoryRef", "Conversation thread", 2),
       resourceList("voiceRefs", "Character voice", "audio", { audioUsage: "voice" }),
+      advanceAfter,
       noWait,
     ],
     { chatPresetRef: "", text: "", params: ["0", "", ""] },
@@ -789,7 +807,12 @@ export const COMMAND_DESCRIPTORS: readonly CommandDescriptor[] = Object.freeze([
     "voice",
     "Voice",
     "audio",
-    [resourceList("voiceRefs", "Character voice", "audio", { audioUsage: "voice" })],
+    [
+      targetName("Lip-sync character"),
+      field("lipSyncTargets", "Lip-sync character", "resource-list"),
+      resourceList("voiceRefs", "Character voice", "audio", { audioUsage: "voice" }),
+      noWait,
+    ],
     { voiceRefs: [] },
     "voiceRefs",
   ),
@@ -932,6 +955,7 @@ export const COMMAND_DESCRIPTORS: readonly CommandDescriptor[] = Object.freeze([
     "character",
     [
       targetName("Source character"),
+      text("lookTarget", "Target character"),
       position("positionType", "Target character position"),
       parameterSelect("lookMode", "Action", 2, LOOK_MODE_CHOICES),
       duration(),
@@ -955,6 +979,39 @@ export const COMMAND_DESCRIPTORS: readonly CommandDescriptor[] = Object.freeze([
       noWait,
     ],
     { params: ["0", "6", "0.5"], duration: 0.3 },
+  ),
+  descriptor(
+    "MotionLoop",
+    "motionLoop",
+    "Parameter loop",
+    "character",
+    [
+      targetName(),
+      text("motionName", "Motion"),
+      number("motionFadeIn", "Crossfade duration"),
+      parameterSelect("loopMode", "Action", 0, [
+        { value: "", label: "Play" },
+        { value: "stop", label: "Stop" },
+      ]),
+    ],
+    { targetName: "", motionName: "", motionFadeIn: 0, params: [""] },
+    "motionName",
+  ),
+  descriptor(
+    "EyeBlink",
+    "eyeBlink",
+    "Auto blink",
+    "character",
+    [
+      targetName(),
+      parameterSelect("blinkMode", "Action", 0, [
+        { value: "", label: "Toggle" },
+        { value: "stop", label: "Stop" },
+        { value: "resume", label: "Resume" },
+      ]),
+    ],
+    { targetName: "", params: [""] },
+    "targetName",
   ),
   descriptor("CommandGroup", "commandGroup", "Command group", "flow", [], {
     commandGroup: {
