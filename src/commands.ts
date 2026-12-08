@@ -204,7 +204,7 @@ const TARGET_STATUS_CHOICES = Object.freeze([
 const LIP_SYNC_CHOICES = Object.freeze([
   { value: "", label: "Normal" },
   { value: "AirLipSync", label: "Air lip sync" },
-  { value: "AirLipSync_HoldOpen", label: "Air lip sync · hold open" },
+  { value: "AirLipSync_HoldOpen", label: "Air lip sync, hold open" },
   { value: "EveryoneLipSync", label: "All characters" },
 ]);
 const LOOK_MODE_CHOICES = Object.freeze([
@@ -1224,7 +1224,7 @@ export const summarizeStoryCommand = (command: StoryProjectCommand): string => {
     : definition.fields;
   for (const item of orderedFields) {
     const value = displayValue(storyCommandFieldValue(command, item));
-    if (value) return `${definition.label} · ${value}`;
+    if (value) return `${definition.label}, ${value}`;
   }
   return definition.label;
 };
